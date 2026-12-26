@@ -1,0 +1,54 @@
+name: Windows build
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Windows x64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Verify MSVC toolchain
+        shell: pwsh
+        run: |
+          rustc -vV
+          where.exe link.exe
+
+      - name: Check project
+        run: cargo check --locked
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: GitNest-windows-x64
+          path: target/release/gitnest.exe
+          if-no-files-found: error
+          retention-days: 14

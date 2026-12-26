@@ -1,0 +1,10 @@
+[package]
+name = "gitnest"
+version = "0.1.0"
+edition = "2024"
+description = "A lightweight native GitHub client built with Rust and GPUI"
+license = "MIT"
+
+[dependencies]
+gpui = "0.3.0"
+gpui_platform = "0.3.0"
